@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আমার হিসাব খাতা</title>
+<meta name="claude:search" content="দৈনিক ব্যক্তিগত আয়-ব্যয়ের হিসাব রাখার বাংলা ওয়েব অ্যাপ। লেনদেন যোগ ও সম্পাদনা, মাসিক ও বার্ষিক রিপোর্ট, খাতভিত্তিক বিশ্লেষণ, প্রিন্ট এবং ছবিসহ প্রোফাইল। A Bengali personal income and expense tracker, budget ledger.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="css">
+:root{--bg:#f3f5f2;--card:#fff;--ink:#17231d;--mute:#5d6b63;--line:#dde3de;--brand:#0f5c46;--on:#fff;--in:#137a4b;--out:#b8431f;--soft:#e8f0ec;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101613;--card:#18211c;--ink:#e8efea;--mute:#98a89e;--line:#2b3830;--brand:#5fc3a0;--on:#08130f;--in:#55c98c;--out:#ff9470;--soft:#213028;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri','Noto Sans Bengali',sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}header h1{margin:0;font-size:1.35rem;line-height:1.3}header small{color:var(--mute)}
+.av{width:52px;height:52px;border-radius:50%;background:var(--soft);display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:1.3rem;color:var(--brand);border:2px solid var(--brand);flex:none;padding:0}
+.av img{width:100%;height:100%;object-fit:cover}.av.big{width:110px;height:110px;font-size:2.4rem}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;white-space:nowrap}
+button.p,nav button[aria-current=page]{background:var(--brand);color:var(--on);border-color:var(--brand);font-weight:600}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:0}
+label{display:block;font-size:.85rem;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px}h3{font-size:1rem;margin:18px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+.stats .card{margin:0;padding:10px 14px}.stats.acc{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.stats.acc b{font-size:1.2rem}.stats b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.in{color:var(--in)}.out{color:var(--out)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>label{min-width:140px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.82rem;color:var(--mute);font-weight:600}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700}td .row{flex-wrap:nowrap;justify-content:flex-end}td button{padding:3px 10px;font-size:.85rem}
+.bar{height:8px;background:var(--soft);border-radius:4px;margin:3px 0 10px}.bar i{display:block;height:100%;border-radius:4px;background:currentColor}
+.cat{display:flex;justify-content:space-between;gap:8px}.cat span:first-child{color:var(--ink)}.cat button{border:0;background:none;padding:0;text-decoration:underline;white-space:normal;text-align:left}
+.chart{display:flex;gap:4px;align-items:flex-end;height:170px}.chart div{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;height:100%;justify-content:flex-end}
+.chart .pair{display:flex;gap:2px;align-items:flex-end;height:140px;width:100%;justify-content:center}.chart i{width:42%;max-width:14px;border-radius:3px 3px 0 0;background:var(--in)}.chart i+i{background:var(--out)}.chart small{font-size:.7rem;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{font-size:.85rem;padding:3px 10px}
+.note{color:var(--mute);font-size:.88rem}.empty{color:var(--mute);text-align:center;padding:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:8px;max-width:90%;display:none}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb;--in:#000;--out:#000;--soft:#ddd}nav,header,.noprint,#toast{display:none!important}.card{border:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><button class="av" id="hAv" aria-label="প্রোফাইল"></button><div><h1>আমার হিসাব খাতা</h1><small id="hName">লোড হচ্ছে…</small></div></header>
+<nav id="nav"></nav>
+<main id="main"><p class="empty">আপনার তথ্য আনা হচ্ছে…</p></main>
+</div>
+<div id="toast" role="status"></div>
+<script id="app">
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n||0).toLocaleString('bn-BD',{maximumFractionDigits:2,useGrouping:true});
+const tk=n=>(n<0?'−':'')+'৳'+num(Math.abs(n));
+const yr=y=>Number(y).toLocaleString('bn-BD',{useGrouping:false});
+const MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dateBn=s=>{const[y,m,d]=s.split('-');return num(+d)+' '+MONTHS[m-1]+' '+yr(y)};
+const monthBn=s=>MONTHS[s.slice(5,7)-1]+' '+yr(s.slice(0,4));
+const DEF={in:['বেতন','ব্যবসা','ফ্রিল্যান্সিং','ভাড়া থেকে আয়','উপহার','অন্যান্য আয়'],out:['বাজার ও খাবার','বাসা ভাড়া','যাতায়াত','বিদ্যুৎ, গ্যাস ও পানি','মোবাইল ও ইন্টারনেট','চিকিৎসা','শিক্ষা','পোশাক','বিনোদন','দান','অন্যান্য খরচ']};
+const TYPE={in:'আয়',out:'ব্যয়',tr:'ট্রান্সফার'};
+const DEFACC=['ক্যাশ (হাতে)','IBBL','Cellfin','bKash'],FEE='চার্জ ও ফি';
+let lastAcc='';
+
+let months={},profile={},ready=false,store=null,downloads=null,hosted=!!window.claude;
+let view='home',editing=null,selMonth=today().slice(0,7),selYear=+today().slice(0,4),cat={type:'out',period:'month',name:null},formType='out',armed=null;
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',3500)};
+const cats=t=>(profile.cats&&profile.cats[t])||DEF[t];
+const all=()=>Object.values(months).flatMap(m=>Object.values(m).filter(x=>x&&x.date)).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+const sum=(l,t)=>Math.round(l.reduce((s,x)=>s+(x.type===t?x.amount:0),0)*100)/100;
+const group=(l,t)=>{const g={};l.filter(x=>x.type===t).forEach(x=>g[x.cat]=(g[x.cat]||0)+x.amount);return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+
+/* ---------- accounts ---------- */
+const accounts=()=>profile.accounts||DEFACC;
+const opening=a=>Number(profile.opening&&profile.opening[a])||0;
+const effect=(x,a)=>x.type==='tr'?(x.to===a?x.amount:0)-(x.acc===a?x.amount:0):x.acc===a?(x.type==='in'?x.amount:-x.amount):0;
+const round=n=>Math.round(n*100)/100;
+const balance=(a,l=all())=>round(l.reduce((s,x)=>s+effect(x,a),opening(a)));
+const totalBalance=()=>{const l=all();return round(accounts().reduce((s,a)=>s+opening(a),0)+sum(l,'in')-sum(l,'out'))};
+function statement(prefix){
+  const l=all(),before=l.filter(x=>x.date<prefix),inside=l.filter(x=>x.date.startsWith(prefix));
+  return accounts().map(a=>{
+    const start=balance(a,before),mine=inside.filter(x=>x.acc===a||x.to===a);
+    const i=sum(mine.filter(x=>x.acc===a),'in'),o=sum(mine.filter(x=>x.acc===a),'out');
+    const move=round(mine.filter(x=>x.type==='tr').reduce((s,x)=>s+effect(x,a),0));
+    return[a,start,i,o,move,round(start+i-o+move)];
+  });
+}
+const STHEAD=['অ্যাকাউন্ট','শুরুর ব্যালেন্স','আয়','ব্যয়','ট্রান্সফার','শেষ ব্যালেন্স'];
+const stTable=p=>`<div class="card"><h3>অ্যাকাউন্টের হিসাব</h3><div class="tw"><table><thead><tr>${STHEAD.map((h,i)=>`<th class="${i?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${statement(p).map(r=>`<tr>${r.map((v,i)=>i?`<td class="n">${tk(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+const accCards=()=>{
+  const loose=all().filter(x=>!x.acc).length;
+  return `<div class="stats acc">${accounts().map(a=>{const b=balance(a);return `<div class="card">${esc(a)}<b class="${b<0?'out':''}">${tk(b)}</b></div>`}).join('')}</div><p class="card">সব মিলিয়ে বর্তমান ব্যালেন্স: <b>${tk(totalBalance())}</b>${loose?`<br><span class="note">${num(loose)}টি পুরনো লেনদেনে অ্যাকাউন্ট দেওয়া নেই। সেগুলো মোট ব্যালেন্সে আছে; সম্পাদনা করে অ্যাকাউন্ট বেছে দিন।</span>`:''}</p>`;
+};
+const accOpts=sel=>'<option value="">বেছে নিন</option>'+opts(accounts().includes(sel)||!sel?accounts():[sel,...accounts()],sel);
+
+/* ---------- storage ---------- */
+/* a downloaded backup page carries its own data and keeps it under its own key */
+const embedded=(()=>{const e=document.getElementById('backup-data');try{return e?JSON.parse(e.textContent):null}catch(x){return null}})();
+function localStore(){
+  const KEY=embedded?'hisab-khata-backup-'+embedded.saved:'hisab-khata-v1';
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){const d=JSON.parse(raw);months=d.months||{};profile=d.profile||{}}
+    else if(embedded){profile=embedded.profile||{};embedded.transactions.forEach(x=>(months[x.date.slice(0,7)]||={})[x.id]=x)}
+  }catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({months,profile}))}catch(e){throw new Error('ব্রাউজারে সেভ করা যাচ্ছে না')}};
+  return{
+    async items(m,patch){months[m]={...months[m],...patch};save()},
+    async profile(p){profile=p;save()}
+  };
+}
+async function start(){
+  if(!hosted){store=localStore();ready=true;return render()}
+  try{
+    const[db,user,dl]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('downloads')]);
+    downloads=dl;
+    const id=user&&await user.id();
+    if(!db||!id)return fail('তথ্য সেভ করার সুবিধা পাওয়া যাচ্ছে না। claude.ai-এ সাইন ইন করে পেজটি আবার খুলুন।');
+    const col=db.collection('data/users/'+id);
+    const made=new Set();
+    store={
+      async items(m,patch){
+        const ref=col.doc('m-'+m);
+        if(made.has(m))await ref.update({items:patch});else{await ref.set({items:patch});made.add(m)}
+      },
+      async profile(p){await col.doc('profile').set(p)}
+    };
+    const timer=setTimeout(()=>{if(!ready)fail('তথ্য আনতে দেরি হচ্ছে। ইন্টারনেট সংযোগ দেখুন; সংযোগ হলে নিজে থেকেই চলে আসবে।')},10000);
+    col.onSnapshot(s=>{
+      if(!ready&&s.metadata.fromCache)return;
+      clearTimeout(timer);
+      months={};profile={};made.clear();
+      s.docs.forEach(d=>{const v=d.data();if(d.id==='profile')profile=v;else if(d.id.startsWith('m-')){months[d.id.slice(2)]=v.items||{};made.add(d.id.slice(2))}});
+      const first=!ready;ready=true;
+      const a=document.activeElement;
+      if(first||!(a&&a.closest&&a.closest('#main form')))render();else header();
+    },()=>fail('তথ্যের সংযোগ বিচ্ছিন্ন হয়েছে। পেজটি আবার খুলুন।'));
+  }catch(e){fail('চালু করা যায়নি। পেজটি আবার খুলুন।')}
+}
+function fail(t){$('#main').innerHTML='<p class="card">'+esc(t)+'</p>';$('#hName').textContent=''}
+const oops=e=>toast(e&&e.code==='quota_exceeded'?'জায়গা ভরে গেছে, কিছু পুরনো তথ্য মুছুন':'সেভ করা যায়নি, আবার চেষ্টা করুন');
+
+/* ---------- shared pieces ---------- */
+function header(){
+  const n=profile.name||'';
+  $('#hName').textContent=n?n+(profile.job?' · '+profile.job:''):'প্রোফাইলে আপনার নাম ও ছবি দিন';
+  $('#hAv').innerHTML=avatar(profile);
+}
+const avatar=p=>p.photo&&p.photo.startsWith('data:image/')?'<img alt="প্রোফাইল ছবি" src="'+esc(p.photo)+'">':esc((p.name||'আ').trim().charAt(0));
+const stats=(l,label='অবশিষ্ট')=>{const i=sum(l,'in'),o=sum(l,'out');return `<div class="stats"><div class="card">মোট আয়<b class="in">${tk(i)}</b></div><div class="card">মোট ব্যয়<b class="out">${tk(o)}</b></div><div class="card">${label}<b class="${i-o<0?'out':''}">${tk(i-o)}</b></div></div>`};
+function table(l,actions){
+  if(!l.length)return '<p class="empty">কোনো লেনদেন নেই।</p>';
+  return `<div class="tw"><table><thead><tr><th>তারিখ</th><th>খাত ও বিবরণ</th><th class="n">আয়</th><th class="n">ব্যয়</th>${actions?'<th class="noprint"></th>':''}</tr></thead><tbody>`+l.map(x=>`<tr><td>${dateBn(x.date)}</td><td>${x.type==='tr'?`ট্রান্সফার: ${esc(x.acc)} → ${esc(x.to)}<div><b>${tk(x.amount)}</b></div>`:esc(x.cat)+(x.acc?`<div class="note">${esc(x.acc)}</div>`:'')}${x.note?'<div class="note">'+esc(x.note)+'</div>':''}</td><td class="n in">${x.type==='in'?tk(x.amount):''}</td><td class="n out">${x.type==='out'?tk(x.amount):''}</td>${actions?`<td class="noprint"><div class="row"><button data-edit="${esc(x.id)}">সম্পাদনা</button><button data-del="${esc(x.id)}">${armed===x.id?'নিশ্চিত?':'মুছুন'}</button></div></td>`:''}</tr>`).join('')+'</tbody></table></div>';
+}
+function catBars(l,t,click){
+  const g=group(l,t),total=sum(l,t);
+  if(!g.length)return '<p class="empty">কোনো '+TYPE[t]+' নেই।</p>';
+  return g.map(([c,a])=>`<div class="${t}"><div class="cat">${click?`<button data-cat="${esc(c)}">${esc(c)}</button>`:`<span>${esc(c)}</span>`}<span>${tk(a)} (${num(Math.round(a/total*100))}%)</span></div><div class="bar"><i style="width:${a/total*100}%"></i></div></div>`).join('');
+}
+const opts=(list,sel)=>list.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
+const catOpts=(list,sel)=>opts(list,sel)+'<option value="__new__">➕ নিজে লিখুন…</option>';
+const years=()=>[...new Set([selYear,+today().slice(0,4),...all().map(x=>+x.date.slice(0,4))])].sort((a,b)=>b-a);
+const yearSelect=()=>`<label>বছর<select id="year">${years().map(y=>`<option value="${y}" ${y===selYear?'selected':''}>${yr(y)}</option>`).join('')}</select></label>`;
+const printBtn=()=>(hosted&&!downloads?'':'<div class="row noprint"><button class="p" data-file="pdf">PDF</button><button class="p" data-file="xlsx">Excel</button><button class="p" data-file="docx">Word</button></div>')+(hosted?'':'<button class="noprint" data-print>প্রিন্ট করুন</button>');
+const printNote=()=>'<p class="note noprint">রিপোর্টটি PDF, Excel বা Word ফাইল হিসেবে নামাতে পারবেন।'+(hosted?' প্রিন্ট করতে PDF ফাইলটি খুলে প্রিন্ট দিন।':'')+'</p>';
+const reportHead=t=>`<h2>${t}</h2>${profile.name?'<p class="note">'+esc(profile.name)+(profile.phone?' · '+esc(profile.phone):'')+'</p>':''}`;
+
+/* ---------- views ---------- */
+const VIEWS={
+home(){
+  const l=all(),m=l.filter(x=>x.date.startsWith(today().slice(0,7))),d=l.filter(x=>x.date===today()),e=editing&&l.find(x=>x.id===editing);
+  const t=formType,tr=t==='tr',acc=e?e.acc||'':lastAcc;
+  return accCards()+ `<form class="card" id="tx"><h2>${e?'লেনদেন আপডেট করুন':'নতুন লেনদেন'}</h2>
+  <div class="row" style="margin-bottom:10px">${['out','in','tr'].map(k=>`<button type="button" data-type="${k}" class="${t===k?'p':''}" aria-pressed="${t===k}">${TYPE[k]}</button>`).join('')}</div>
+  <div class="form"><label>টাকার পরিমাণ<input id="amt" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${e?e.amount:''}"></label>
+  <label><span id="accLabel">${tr?'কোথা থেকে':'অ্যাকাউন্ট'}</span><select id="acc" required>${accOpts(acc)}</select></label>
+  <label id="toWrap" ${tr?'':'hidden'}>কোথায় যাবে<select id="to" ${tr?'required':''}>${accOpts(e&&e.to)}</select></label>
+  <label id="feeWrap" ${tr&&!e?'':'hidden'}>চার্জ (থাকলে)<input id="fee" type="number" inputmode="decimal" min="0" step="0.01"></label>
+  <label id="catWrap" ${tr?'hidden':''}>খাত<select id="cat">${catOpts(tr?[]:e&&e.type===t&&!cats(t).includes(e.cat)?[e.cat,...cats(t)]:cats(t),e&&e.cat)}</select></label>
+  <label id="catxWrap" hidden>নতুন খাতের নাম<input id="catx" maxlength="40" placeholder="যেমন: টিউশন ফি"></label>
+  <label>তারিখ<input id="date" type="date" required value="${e?e.date:today()}"></label>
+  <label>বিবরণ (ঐচ্ছিক)<input id="note" maxlength="200" value="${esc(e?e.note:'')}"></label>
+  <div class="row"><button class="p" id="saveBtn">${e?'আপডেট করুন':'যোগ করুন'}</button>${e?'<button type="button" data-cancel>বাতিল</button>':''}</div></div></form>
+  <h3>আজ</h3>${stats(d,'আজকের অবশিষ্ট')}
+  <h3>${monthBn(today())}</h3>${stats(m)}
+  <div class="card"><h2>সাম্প্রতিক লেনদেন</h2>${table(l.slice(0,10),true)}</div>`;
+},
+month(){
+  const l=all().filter(x=>x.date.startsWith(selMonth));
+  return `<div class="row noprint" style="margin-bottom:12px"><label>মাস<input id="month" type="month" value="${selMonth}"></label>${printBtn()}</div>${printNote()}
+  <div id="report">${reportHead('মাসিক রিপোর্ট: '+monthBn(selMonth))}${stats(l,'আয় − ব্যয়')}${stTable(selMonth)}
+  <div class="card"><h3>খাতভিত্তিক ব্যয়</h3>${catBars(l,'out')}<h3>খাতভিত্তিক আয়</h3>${catBars(l,'in')}</div>
+  <div class="card"><h3>দৈনিক বিস্তারিত</h3>${table([...l].reverse(),true)}</div></div>`;
+},
+year(){
+  const l=all().filter(x=>x.date.startsWith(selYear+'-'));
+  const r=MONTHS.map((n,i)=>{const m=l.filter(x=>+x.date.slice(5,7)===i+1);return{n,i:sum(m,'in'),o:sum(m,'out')}});
+  const max=Math.max(1,...r.flatMap(x=>[x.i,x.o]));
+  return `<div class="row noprint" style="margin-bottom:12px">${yearSelect()}${printBtn()}</div>${printNote()}
+  <div id="report">${reportHead('বার্ষিক রিপোর্ট: '+yr(selYear))}${stats(l,'আয় − ব্যয়')}${stTable(selYear+'-')}
+  <div class="card"><div class="note"><span class="in">■ আয়</span> &nbsp; <span class="out">■ ব্যয়</span></div><div class="chart">${r.map(x=>`<div title="${x.n}: আয় ${tk(x.i)}, ব্যয় ${tk(x.o)}"><span class="pair"><i style="height:${x.i/max*100}%"></i><i style="height:${x.o/max*100}%"></i></span><small>${['জানু','ফেব','মার্চ','এপ্রি','মে','জুন','জুলা','আগ','সেপ্টে','অক্টো','নভে','ডিসে'][r.indexOf(x)]}</small></div>`).join('')}</div></div>
+  <div class="card tw"><table><thead><tr><th>মাস</th><th class="n">আয়</th><th class="n">ব্যয়</th><th class="n">অবশিষ্ট</th></tr></thead><tbody>${r.map(x=>`<tr><td>${x.n}</td><td class="n">${tk(x.i)}</td><td class="n">${tk(x.o)}</td><td class="n">${tk(x.i-x.o)}</td></tr>`).join('')}</tbody><tfoot><tr><td>মোট</td><td class="n">${tk(sum(l,'in'))}</td><td class="n">${tk(sum(l,'out'))}</td><td class="n">${tk(sum(l,'in')-sum(l,'out'))}</td></tr></tfoot></table></div>
+  <div class="card"><h3>খাতভিত্তিক ব্যয়</h3>${catBars(l,'out')}<h3>খাতভিত্তিক আয়</h3>${catBars(l,'in')}</div></div>`;
+},
+cats(){
+  const p=cat.period,key=p==='month'?selMonth:p==='year'?selYear+'-':'';
+  const l=all().filter(x=>x.date.startsWith(key));
+  const title=p==='month'?monthBn(selMonth):p==='year'?yr(selYear)+' সাল':'শুরু থেকে আজ পর্যন্ত';
+  const sel=cat.name?l.filter(x=>x.type===cat.type&&x.cat===cat.name):[];
+  return `<div class="row noprint" style="margin-bottom:12px"><label>ধরন<select id="ctype"><option value="out" ${cat.type==='out'?'selected':''}>ব্যয়</option><option value="in" ${cat.type==='in'?'selected':''}>আয়</option></select></label>
+  <label>সময়কাল<select id="period">${[['month','মাস'],['year','বছর'],['all','সব']].map(([v,n])=>`<option value="${v}" ${p===v?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${p==='month'?`<label>মাস<input id="month" type="month" value="${selMonth}"></label>`:p==='year'?yearSelect():''}${printBtn()}</div>${printNote()}
+  <div id="report">${reportHead('খাতভিত্তিক '+TYPE[cat.type]+': '+title)}
+  <div class="card"><p>মোট ${TYPE[cat.type]}: <b class="${cat.type}">${tk(sum(l,cat.type))}</b></p>${catBars(l,cat.type,true)}<p class="note noprint">খাতের নামে চাপলে সেই খাতের লেনদেন দেখা যাবে।</p></div>
+  ${cat.name?`<div class="card"><h3>${esc(cat.name)}</h3>${table(sel,true)}</div>`:''}</div>`;
+},
+profile(){
+  const p=profile;
+  return `<form class="card" id="prof"><h2>আমার প্রোফাইল</h2><div class="row" style="align-items:center;margin-bottom:12px"><div class="av big" id="pAv">${avatar(p)}</div><label>ছবি আপলোড / পরিবর্তন<input id="photo" type="file" accept="image/*"></label></div>
+  <div class="form"><label>নাম<input id="pname" maxlength="60" value="${esc(p.name)}"></label><label>পেশা<input id="pjob" maxlength="60" value="${esc(p.job)}"></label><label>মোবাইল<input id="pphone" maxlength="20" value="${esc(p.phone)}"></label><label>ঠিকানা<input id="paddr" maxlength="120" value="${esc(p.addr)}"></label><button class="p">প্রোফাইল আপডেট করুন</button></div></form>
+  <form class="card" id="bal"><h2>অ্যাকাউন্ট ও বর্তমান ব্যালেন্স</h2><p class="note">প্রতিটি অ্যাকাউন্টে এই মুহূর্তে যত টাকা আছে তা লিখে সেভ করুন। না মিললে পরে আবার ঠিক করতে পারবেন।</p>
+  <div class="form">${accounts().map(a=>{const b=balance(a);return `<label>${esc(a)}<input type="number" step="0.01" data-bal="${esc(a)}" data-was="${b}" value="${b}"></label>`}).join('')}<button class="p">ব্যালেন্স সেভ করুন</button></div>
+  <div class="chips" style="margin-top:12px">${accounts().map(a=>`<button type="button" data-rmacc="${esc(a)}" aria-label="${esc(a)} অ্যাকাউন্ট বাদ দিন">${esc(a)} ✕</button>`).join('')}</div>
+  <div class="row"><label>নতুন অ্যাকাউন্ট<input id="newacc" maxlength="30" placeholder="যেমন: Nagad"></label><button type="button" data-addacc>যোগ করুন</button></div></form>
+  <div class="card"><h2>খাত পরিচালনা</h2>${['out','in'].map(t=>`<h3>${TYPE[t]}ের খাত</h3><div class="chips">${cats(t).map(c=>`<button data-rmcat="${esc(c)}" data-t="${t}" aria-label="${esc(c)} খাত বাদ দিন">${esc(c)} ✕</button>`).join('')}</div><form class="row addcat" data-t="${t}"><label>নতুন খাত<input maxlength="40" required id="new-${t}"></label><button>যোগ করুন</button></form>`).join('')}<p class="note">খাত বাদ দিলেও আগের লেনদেন থেকে যাবে।</p></div>
+  <div class="card"><h2>ব্যাকআপ</h2><p class="note">ব্যাকআপ HTML ফাইলে আপনার সব তথ্য থাকে। ফাইলটি ব্রাউজারে খুললেই হিসাব দেখা যাবে। যেকোনো নতুন সংস্করণে "ব্যাকআপ ফিরিয়ে আনুন" দিয়ে সেই ফাইল দিলে আগের তথ্য চলে আসবে। ফাইলটি অন্য কাউকে দেবেন না।</p><div class="row">${!hosted||downloads?'<button class="p" data-backuphtml>ব্যাকআপ HTML নামান</button><button data-backup>JSON ব্যাকআপ</button>':''}<label>ব্যাকআপ ফিরিয়ে আনুন<input type="file" id="restore" accept=".html,.json,text/html,application/json"></label></div></div>`;
+}};
+
+function render(){
+  if(!ready)return;
+  header();
+  $('#nav').innerHTML=[['home','দৈনিক হিসাব'],['month','মাসিক রিপোর্ট'],['year','বার্ষিক রিপোর্ট'],['cats','খাত অনুযায়ী'],['profile','প্রোফাইল']].map(([k,n])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}>${n}</button>`).join('');
+  $('#main').innerHTML=VIEWS[view]();
+}
+
+/* ---------- files ---------- */
+async function saveFile(filename,data){
+  if(!hosted){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return}
+  if(!downloads)return toast('এখান থেকে ফাইল নামানো যাচ্ছে না');
+  try{await downloads.save({filename,data})}catch(e){toast('ফাইলটি নামানো হয়নি')}
+}
+/* ---------- report export: PDF, Excel, Word ---------- */
+function reportData(){
+  const list=all();
+  const summary=l=>({head:['মোট আয়','মোট ব্যয়','আয় − ব্যয়'],rows:[[sum(l,'in'),sum(l,'out'),sum(l,'in')-sum(l,'out')]],w:[1,1,1],title:'সারাংশ'});
+  const byCat=(l,t)=>{const total=sum(l,t);return{title:'খাতভিত্তিক '+TYPE[t],head:['খাত','শতকরা','টাকা'],w:[3,1,1.5],rows:group(l,t).map(([c,a])=>[c,num(Math.round(a/total*100))+'%',a]),foot:['মোট','',total]}};
+  const detail=(l,title)=>({title,head:['তারিখ','খাত','অ্যাকাউন্ট','বিবরণ','আয়','ব্যয়'],w:[1.6,1.4,1.3,1.7,1.1,1.1],rows:[...l].reverse().map(x=>[dateBn(x.date),x.cat,x.type==='tr'?x.acc+' → '+x.to:x.acc||'',x.type==='tr'?[tk(x.amount),x.note].filter(Boolean).join(' · '):x.note||'',x.type==='in'?x.amount:'',x.type==='out'?x.amount:'']),foot:['মোট','','','',sum(l,'in'),sum(l,'out')]});
+  const accSec=p=>({title:'অ্যাকাউন্টের হিসাব',head:STHEAD,w:[1.6,1.4,1.1,1.1,1.2,1.4],rows:statement(p)});
+  if(view==='month'){const l=list.filter(x=>x.date.startsWith(selMonth));return{file:'hisab-'+selMonth,title:'মাসিক রিপোর্ট: '+monthBn(selMonth),sections:[summary(l),accSec(selMonth),byCat(l,'out'),byCat(l,'in'),detail(l,'দৈনিক বিস্তারিত')]}}
+  if(view==='year'){const l=list.filter(x=>x.date.startsWith(selYear+'-'));
+    const rows=MONTHS.map((n,i)=>{const m=l.filter(x=>+x.date.slice(5,7)===i+1);return[n,sum(m,'in'),sum(m,'out'),sum(m,'in')-sum(m,'out')]});
+    return{file:'hisab-'+selYear,title:'বার্ষিক রিপোর্ট: '+yr(selYear),sections:[summary(l),accSec(selYear+'-'),{title:'মাসওয়ারি হিসাব',head:['মাস','আয়','ব্যয়','অবশিষ্ট'],w:[1.5,1,1,1],rows,foot:['মোট',sum(l,'in'),sum(l,'out'),sum(l,'in')-sum(l,'out')]},byCat(l,'out'),byCat(l,'in')]}}
+  const p=cat.period,key=p==='month'?selMonth:p==='year'?selYear+'-':'';
+  const l=list.filter(x=>x.date.startsWith(key));
+  const when=p==='month'?monthBn(selMonth):p==='year'?yr(selYear)+' সাল':'শুরু থেকে আজ পর্যন্ত';
+  const sections=[byCat(l,cat.type)];
+  if(cat.name)sections.push(detail(l.filter(x=>x.type===cat.type&&x.cat===cat.name),cat.name));
+  return{file:'hisab-khat-'+(p==='month'?selMonth:p==='year'?selYear:'all'),title:'খাতভিত্তিক '+TYPE[cat.type]+': '+when,sections};
+}
+const who=()=>[profile.name,profile.job,profile.phone,profile.addr].filter(Boolean).join(' · ');
+const cellText=v=>typeof v==='number'?tk(v):String(v);
+const xml=s=>esc(String(s).replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,''));
+const enc=s=>new TextEncoder().encode(s);
+function join(parts){const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+
+/* zip container used by .xlsx and .docx */
+function zip(files){
+  const table=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+  const crc=d=>{let c=0xFFFFFFFF;for(const b of d)c=table[(c^b)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+  const le=(...f)=>{const out=[];for(const[v,n]of f)for(let i=0;i<n;i++)out.push((v>>>(8*i))&255);return new Uint8Array(out)};
+  const body=[],dir=[];let off=0;
+  for(const[name,text]of Object.entries(files)){
+    const n=enc(name),d=enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+text);
+    const meta=[[0x800,2],[0,2],[0,2],[0x21,2],[crc(d),4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+    const local=join([le([0x04034b50,4],[20,2],...meta),n,d]);
+    dir.push(join([le([0x02014b50,4],[20,2],[20,2],...meta,[0,2],[0,2],[0,2],[0,4],[off,4]),n]));
+    body.push(local);off+=local.length;
+  }
+  const cd=join(dir);
+  return join([...body,cd,le([0x06054b50,4],[0,2],[0,2],[dir.length,2],[dir.length,2],[cd.length,4],[off,4],[0,2])]);
+}
+const OOXML='application/vnd.openxmlformats-officedocument.';
+const types=list=>'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+list.map(([p,t])=>`<Override PartName="/${p}" ContentType="${OOXML}${t}+xml"/>`).join('')+'</Types>';
+const rels=list=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+list.map(([t,target],i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${t}" Target="${target}"/>`).join('')+'</Relationships>';
+
+function makeXlsx(r){
+  const rows=[];
+  const add=(cells,bold)=>{const n=rows.length+1;rows.push(`<row r="${n}">`+cells.map((v,i)=>{const ref=String.fromCharCode(65+i)+n;return typeof v==='number'?`<c r="${ref}" s="${bold?3:2}"><v>${Math.round(v*100)/100}</v></c>`:`<c r="${ref}" t="inlineStr" s="${bold?1:0}"><is><t xml:space="preserve">${xml(v)}</t></is></c>`}).join('')+'</row>')};
+  add([r.title],true);if(who())add([who()]);
+  for(const s of r.sections){add([]);add([s.title],true);add(s.head,true);s.rows.forEach(x=>add(x));if(s.foot)add(s.foot,true)}
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  return zip({
+    '[Content_Types].xml':types([['xl/workbook.xml','spreadsheetml.sheet.main'],['xl/worksheets/sheet1.xml','spreadsheetml.worksheet'],['xl/styles.xml','spreadsheetml.styles']]),
+    '_rels/.rels':rels([['officeDocument','xl/workbook.xml']]),
+    'xl/workbook.xml':`<workbook xmlns="${ns}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="রিপোর্ট" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':rels([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
+    'xl/styles.xml':`<styleSheet xmlns="${ns}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="4" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" applyFont="1" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+    'xl/worksheets/sheet1.xml':`<worksheet xmlns="${ns}"><cols>${[22,20,22,26,15,18].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><pageSetup paperSize="9" fitToHeight="0"/></worksheet>`
+  });
+}
+
+function makeDocx(r){
+  const run=(t,bold,size=20)=>`<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Nirmala UI"/>${bold?'<w:b/><w:bCs/>':''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xml(t)}</w:t></w:r>`;
+  const para=(t,bold,size,right)=>`<w:p><w:pPr><w:spacing w:before="40" w:after="40"/>${right?'<w:jc w:val="right"/>':''}</w:pPr>${run(t,bold,size)}</w:p>`;
+  const table=s=>{
+    const total=s.w.reduce((a,b)=>a+b),widths=s.w.map(w=>Math.round(w/total*9600));
+    const row=(cells,bold,header)=>'<w:tr>'+(header?'<w:trPr><w:tblHeader/></w:trPr>':'')+cells.map((v,i)=>`<w:tc><w:tcPr><w:tcW w:w="${widths[i]}" w:type="dxa"/></w:tcPr>${para(cellText(v),bold,20,typeof v==='number')}</w:tc>`).join('')+'</w:tr>';
+    return `<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(e=>`<w:${e} w:val="single" w:sz="4" w:color="999999"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${row(s.head,true,true)}${s.rows.map(x=>row(x)).join('')}${s.foot?row(s.foot,true):''}</w:tbl>`;
+  };
+  const body=para(r.title,true,32)+(who()?para(who()):'')+r.sections.map(s=>para(s.title,true,24)+table(s)).join('')+'<w:p/>';
+  return zip({
+    '[Content_Types].xml':types([['word/document.xml','wordprocessingml.document.main']]),
+    '_rels/.rels':rels([['officeDocument','word/document.xml']]),
+    'word/document.xml':`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`
+  });
+}
+
+/* PDF: the browser draws each A4 page (so Bengali is shaped correctly), pages are stored as images */
+async function makePdf(r){
+  const FONT="'Hind Siliguri','Noto Sans Bengali',sans-serif";
+  try{await Promise.all([400,700].map(w=>document.fonts.load(w+' 22px "Hind Siliguri"','আ৳')))}catch(e){}
+  const W=1240,H=1754,M=80,pages=[];let g,y;
+  const newPage=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;pages.push(c);g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';y=M};
+  const font=(size,bold)=>g.font=(bold?'700 ':'400 ')+size+'px '+FONT;
+  const wrap=(t,width)=>{
+    const lines=[''];
+    const chars=window.Intl&&Intl.Segmenter?s=>[...new Intl.Segmenter('bn').segment(s)].map(x=>x.segment):s=>[...s];
+    for(const word of String(t).split(/\s+/)){
+      const cur=lines[lines.length-1],next=cur?cur+' '+word:word;
+      if(g.measureText(next).width<=width){lines[lines.length-1]=next;continue}
+      if(cur)lines.push('');
+      for(const ch of chars(word)){const last=lines[lines.length-1];if(last&&g.measureText(last+ch).width>width)lines.push(ch);else lines[lines.length-1]=last+ch}
+    }
+    return lines;
+  };
+  const text=(t,size,bold)=>{font(size,bold);for(const line of wrap(t,W-2*M)){if(y+size*1.6>H-M){newPage();font(size,bold)}g.fillStyle='#111';g.textAlign='left';g.fillText(line,M,y+size*.8);y+=size*1.6}};
+  newPage();text(r.title,38,true);if(who())text(who(),22);
+  for(const s of r.sections){
+    const total=s.w.reduce((a,b)=>a+b),widths=s.w.map(w=>w/total*(W-2*M));
+    const row=(cells,bold,fill,header)=>{
+      font(21,bold);
+      const lines=cells.map((v,i)=>wrap(cellText(v),widths[i]-20)),h=Math.max(...lines.map(l=>l.length))*32+14;
+      if(y+h>H-M){newPage();if(!header)row(s.head,true,'#e8f0ec',true);font(21,bold)}
+      let x=M;
+      cells.forEach((v,i)=>{
+        if(fill){g.fillStyle=fill;g.fillRect(x,y,widths[i],h)}
+        g.strokeStyle='#999';g.strokeRect(x,y,widths[i],h);g.fillStyle='#111';
+        const right=typeof v==='number';g.textAlign=right?'right':'left';
+        lines[i].forEach((l,n)=>g.fillText(l,right?x+widths[i]-10:x+10,y+23+n*32));
+        x+=widths[i];
+      });
+      y+=h;
+    };
+    if(y+220>H-M)newPage();else y+=24;
+    text(s.title,27,true);y+=4;row(s.head,true,'#e8f0ec',true);s.rows.forEach(c=>row(c));if(s.foot)row(s.foot,true,'#f3f3f3');
+  }
+  const images=pages.map(c=>Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)));
+  const parts=[],offsets=[];let size=0;
+  const push=d=>{const b=typeof d==='string'?enc(d):d;parts.push(b);size+=b.length};
+  const obj=(id,dict,stream)=>{offsets[id]=size;push(id+' 0 obj\n'+dict+'\n');if(stream){push('stream\n');push(stream);push('\nendstream\n')}push('endobj\n')};
+  push('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,`<</Type/Pages/Count ${images.length}/Kids[${images.map((_,i)=>(3+i*3)+' 0 R').join(' ')}]>>`);
+  images.forEach((img,i)=>{
+    const p=3+i*3,draw=enc('q 595 0 0 842 0 0 cm /I Do Q');
+    obj(p,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${p+2} 0 R>>>>/Contents ${p+1} 0 R>>`);
+    obj(p+1,`<</Length ${draw.length}>>`,draw);
+    obj(p+2,`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>`,img);
+  });
+  const xref=size,n=offsets.length;
+  push(`xref\n0 ${n}\n0000000000 65535 f \n`+offsets.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${n}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return join(parts);
+}
+async function exportReport(kind){
+  const r=reportData();
+  const data=kind==='pdf'?await makePdf(r):kind==='xlsx'?makeXlsx(r):makeDocx(r);
+  await saveFile(r.file+'.'+kind,data);
+}
+
+/* ---------- backup ---------- */
+const backupData=()=>({saved:Date.now(),profile,transactions:all()});
+function backupPage(){
+  const json=JSON.stringify(backupData()).replace(/</g,'\\u003c');
+  const tag='scr'+'ipt';
+  return '<!DOCTYPE html>\n<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>আমার হিসাব খাতা (ব্যাকআপ '+today()+')</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style id="css">'+$('#css').textContent+'</style></head><body>'
+    +'<div class="wrap"><header><button class="av" id="hAv" aria-label="প্রোফাইল"></button><div><h1>আমার হিসাব খাতা</h1><small id="hName"></small></div></header><nav id="nav"></nav><main id="main"></main></div><div id="toast" role="status"></div>\n'
+    +'<'+tag+' type="application/json" id="backup-data">'+json+'</'+tag+'>\n<'+tag+' id="app">'+$('#app').textContent+'</'+tag+'></body></html>';
+}
+function readBackup(text){
+  const m=text.match(/<script type="application\/json" id="backup-data">([\s\S]*?)<\/scr/);
+  return JSON.parse(m?m[1]:text);
+}
+
+/* ---------- actions ---------- */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b||!ready)return;
+  const d=b.dataset;
+  if(b.id==='hAv'){view='profile';render()}
+  else if(d.go){view=d.go;editing=null;armed=null;cat.name=null;render()}
+  else if(d.type){
+    formType=d.type;
+    const tr=formType==='tr';
+    $('#cat').innerHTML=catOpts(tr?[]:cats(formType));$('#catWrap').hidden=tr;$('#toWrap').hidden=!tr;$('#to').required=tr;$('#feeWrap').hidden=!(tr&&!editing);$('#accLabel').textContent=tr?'কোথা থেকে':'অ্যাকাউন্ট';$('#catxWrap').hidden=true;$('#catx').required=false;
+    document.querySelectorAll('[data-type]').forEach(x=>{const on=x.dataset.type===formType;x.className=on?'p':'';x.setAttribute('aria-pressed',on)});
+  }
+  else if(d.edit){const x=all().find(t=>t.id===d.edit);if(!x)return;editing=x.id;formType=x.type;view='home';render();scrollTo(0,0)}
+  else if('cancel' in d){editing=null;render()}
+  else if(d.del){
+    if(armed!==d.del){armed=d.del;return render()}
+    const x=all().find(t=>t.id===d.del);armed=null;if(!x)return;
+    try{await store.items(x.date.slice(0,7),{[x.id]:null});if(editing===x.id)editing=null;toast('মুছে ফেলা হয়েছে')}catch(e){oops(e)}
+    render();
+  }
+  else if(d.cat){cat.name=d.cat;render()}
+  else if('print' in d)window.print();
+  else if(d.file){b.disabled=true;try{await exportReport(d.file)}catch(e){toast('ফাইল তৈরি করা যায়নি')}b.disabled=false}
+  else if(d.rmcat){
+    const list=cats(d.t).filter(c=>c!==d.rmcat);
+    if(!list.length)return toast('অন্তত একটি খাত থাকতে হবে');
+    await setProfile({cats:{in:cats('in'),out:cats('out'),[d.t]:list}},'খাত বাদ দেওয়া হয়েছে');
+  }
+  else if('addacc' in d){
+    const v=$('#newacc').value.trim();
+    if(!v||accounts().includes(v))return toast('নতুন একটি নাম লিখুন');
+    await setProfile({accounts:[...accounts(),v]},'অ্যাকাউন্ট যোগ হয়েছে');
+  }
+  else if(d.rmacc){
+    const a=d.rmacc;
+    if(all().some(x=>x.acc===a||x.to===a)||balance(a)!==0)return toast('লেনদেন বা ব্যালেন্স থাকা অ্যাকাউন্ট বাদ দেওয়া যাবে না');
+    if(accounts().length<2)return toast('অন্তত একটি অ্যাকাউন্ট থাকতে হবে');
+    await setProfile({accounts:accounts().filter(x=>x!==a)},'অ্যাকাউন্ট বাদ দেওয়া হয়েছে');
+  }
+  else if('backup' in d)saveFile('hisab-backup-'+today()+'.json',JSON.stringify(backupData()));
+  else if('backuphtml' in d)saveFile('hisab-backup-'+today()+'.html',backupPage());
+});
+async function setProfile(patch,msg){
+  try{await store.profile({...profile,...patch});profile={...profile,...patch};toast(msg);render()}catch(e){oops(e)}
+}
+document.addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=ev.target;
+  if(f.id==='tx'){
+    const amount=Math.round(parseFloat($('#amt').value)*100)/100,date=$('#date').value;
+    if(!(amount>0)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('সঠিক পরিমাণ ও তারিখ দিন');
+    const old=editing&&all().find(x=>x.id===editing);
+    const tr=formType==='tr',acc=$('#acc').value,to=tr?$('#to').value:'';
+    if(!acc||(tr&&!to))return toast('অ্যাকাউন্ট বেছে নিন');
+    if(acc===to)return toast('দুটি আলাদা অ্যাকাউন্ট বেছে নিন');
+    const fee=tr&&!editing?round(parseFloat($('#fee').value)||0):0;
+    const custom=!tr&&$('#cat').value==='__new__',name=tr?TYPE.tr:custom?$('#catx').value.trim():$('#cat').value;
+    if(!name)return toast('খাতের নাম লিখুন');
+    const x={id:old?old.id:newId(),type:formType,amount,cat:name,acc,...(tr?{to}:{}),date,note:$('#note').value.trim(),at:old?old.at:Date.now()};
+    const btn=$('#saveBtn');btn.disabled=true;
+    try{
+      const patch={[x.id]:x};
+      if(fee>0){const id=newId();patch[id]={id,type:'out',amount:fee,cat:FEE,acc,date,note:'ট্রান্সফার চার্জ',at:x.at}}
+      await store.items(date.slice(0,7),patch);
+      if(old&&old.date.slice(0,7)!==date.slice(0,7))await store.items(old.date.slice(0,7),{[old.id]:null});
+      months[date.slice(0,7)]={...months[date.slice(0,7)],...patch};lastAcc=acc;
+      editing=null;
+      if(custom&&!cats(x.type).includes(name)){
+        const next={...profile,cats:{in:cats('in'),out:cats('out'),[x.type]:[...cats(x.type),name]}};
+        try{await store.profile(next);profile=next}catch(err){}
+      }
+      toast(old?'আপডেট হয়েছে':'যোগ হয়েছে');render();
+    }catch(e){btn.disabled=false;oops(e)}
+  }else if(f.id==='prof'){
+    await setProfile({name:$('#pname').value.trim(),job:$('#pjob').value.trim(),phone:$('#pphone').value.trim(),addr:$('#paddr').value.trim()},'প্রোফাইল আপডেট হয়েছে');
+  }else if(f.id==='bal'){
+    const next={...profile.opening};
+    f.querySelectorAll('[data-bal]').forEach(i=>{const a=i.dataset.bal,v=parseFloat(i.value);if(Number.isFinite(v)&&v!==+i.dataset.was)next[a]=round(opening(a)+v-balance(a))});
+    await setProfile({opening:next},'ব্যালেন্স সেভ হয়েছে');
+  }else if(f.classList.contains('addcat')){
+    const t=f.dataset.t,v=f.querySelector('input').value.trim();
+    if(!v||cats(t).includes(v))return toast('খাতটি আগে থেকেই আছে');
+    await setProfile({cats:{in:cats('in'),out:cats('out'),[t]:[...cats(t),v]}},'নতুন খাত যোগ হয়েছে');
+  }
+});
+document.addEventListener('change',async ev=>{
+  const e=ev.target;
+  if(e.id==='cat'){const on=e.value==='__new__';$('#catxWrap').hidden=!on;$('#catx').required=on;if(on)$('#catx').focus()}
+  else if(e.id==='month'&&e.value){selMonth=e.value;cat.name=null;render()}
+  else if(e.id==='year'){selYear=+e.value;cat.name=null;render()}
+  else if(e.id==='ctype'){cat.type=e.value;cat.name=null;render()}
+  else if(e.id==='period'){cat.period=e.value;cat.name=null;render()}
+  else if(e.id==='photo'&&e.files[0]){
+    const url=URL.createObjectURL(e.files[0]),img=new Image();
+    img.onload=async()=>{
+      const c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=240;
+      c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240);
+      URL.revokeObjectURL(url);
+      const photo=c.toDataURL('image/jpeg',.82);
+      try{await store.profile({...profile,photo});profile={...profile,photo};header();$('#pAv').innerHTML=avatar(profile);toast('ছবি আপডেট হয়েছে')}catch(x){oops(x)}
+    };
+    img.onerror=()=>toast('এই ছবিটি খোলা যায়নি, JPG বা PNG দিন');
+    img.src=url;
+  }
+  else if(e.id==='restore'&&e.files[0]){
+    try{
+      const d=readBackup(await e.files[0].text()),by={};
+      for(const x of d.transactions){
+        if(!/^[a-z0-9]{6,30}$/.test(x.id)||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!TYPE[x.type]||!(+x.amount>0))continue;
+        (by[x.date.slice(0,7)]||={})[x.id]={id:x.id,type:x.type,amount:+x.amount,cat:String(x.cat||''),acc:String(x.acc||''),...(x.type==='tr'?{to:String(x.to||'')}:{}),date:x.date,note:String(x.note||''),at:+x.at||0};
+      }
+      for(const m in by){await store.items(m,by[m]);months[m]={...months[m],...by[m]}}
+      const p=d.profile||{},clean={};
+      ['name','job','phone','addr','photo'].forEach(k=>{if(typeof p[k]==='string'&&!profile[k])clean[k]=p[k]});
+      if(p.cats&&!profile.cats&&Array.isArray(p.cats.in)&&Array.isArray(p.cats.out))clean.cats={in:p.cats.in.map(String),out:p.cats.out.map(String)};
+      if(Array.isArray(p.accounts)&&!profile.accounts)clean.accounts=p.accounts.map(String);
+      if(p.opening&&typeof p.opening==='object'&&!profile.opening)clean.opening=Object.fromEntries(Object.entries(p.opening).filter(([,v])=>Number.isFinite(v)));
+      await setProfile(clean,'ব্যাকআপ ফিরিয়ে আনা হয়েছে');
+    }catch(x){toast('ব্যাকআপ ফাইলটি পড়া যায়নি')}
+  }
+});
+start();
+</script>
+</body>
+</html>
